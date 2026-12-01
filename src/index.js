@@ -772,17 +772,11 @@ client.on('interactionCreate', async interaction => {
         cfg.logChannelId=ch.id; await cfg.save();
         return interaction.reply({content:`Log kanalı ${ch} olarak ayarlandı.`,ephemeral:true});
       }
-      if (interaction.commandName==='anket') {
-        const question=interaction.options.getString('soru');
-        const choices=interaction.options.getString('secenekler').split('|').map(s=>s.trim()).filter(Boolean);
-        if(choices.length<2||choices.length>6) return interaction.reply({content:'Ankette 2-6 seçenek olmalı.',ephemeral:true});
-        const embed=new EmbedBuilder().setColor(0x7C3AED).setTitle('📊 Anket').setDescription(`**${question}**\n\n${choices.map((x,i)=>`${i+1}. ${x}`).join('\n')}`);
-        await interaction.reply({embeds:[embed],fetchReply:true});
-        const pollMessage=await interaction.fetchReply();
-        const poll=await Poll.create({guildId:interaction.guildId,channelId:interaction.channelId,messageId:pollMessage.id,question,options:choices,votes:{}});
-        const row=new ActionRowBuilder().addComponents(choices.map((x,i)=>new ButtonBuilder().setCustomId(`poll:${poll._id}:${i}`).setLabel(`${i+1}. ${x.slice(0,55)} (0)`).setStyle(ButtonStyle.Primary)));
-        await pollMessage.edit({components:[row]});
-        return;
+      if (!admin(interaction.member)) {
+  return interaction.reply({
+    content: '⛔ Anket oluşturmak için Yönetici (Administrator) yetkisi gerekiyor.',
+    ephemeral: true
+  });
       }
       if (interaction.commandName==='ticketpanel') {
         if(!admin(interaction.member)) return interaction.reply({content:'Yalnızca yöneticiler kullanabilir.',ephemeral:true});
