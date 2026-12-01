@@ -208,10 +208,10 @@ client.on('messageCreate', async message => {
     return;
   }
 
-  // Mesaj XP: 5 dakikada en fazla bir kez, 1-10 XP.
+  // Mesaj XP: 1 dakikada en fazla bir kez, 1-10 XP.
   const stats = await UserStats.findOne({ guildId: message.guild.id, userId: message.author.id });
   const lastXpAt = stats?.lastMessageXpAt ? new Date(stats.lastMessageXpAt).getTime() : 0;
-  if (!stats || !lastXpAt || Date.now() - lastXpAt >= 300000) {
+  if (!stats || !lastXpAt || Date.now() - lastXpAt >= 60000) {
     await addXp(message.guild, message.author.id, Math.floor(Math.random()*10)+1, message.channel);
     await UserStats.updateOne({ guildId: message.guild.id, userId: message.author.id }, { $set: { lastMessageXpAt: new Date() } });
   }
