@@ -336,8 +336,62 @@ client.on('messageCreate', async message => {
         return message.reply(`🏆 **${cmd === 'topxp' ? 'Genel' : 'Haftalık'} XP sıralaması**\n${lines.join('\n') || 'Henüz veri yok.'}`);
       }
       case 'xp': {
-        if (!admin(message.member)) return message.reply('⛔ Yalnızca yöneticiler kullanabilir.');
-        return message.reply('XP rolü ayarlamak için `/xp xp:<eşik> rol:<rol>` komutunu kullan. Desteklenen eşikler: 500, 3000, 7000, 10000, 30000.');
+  const stats = await UserStats.findOne({
+    guildId: message.guild.id,
+    userId: message.author.id
+  });
+
+  const totalXp = Number(stats?.totalXp) || 0;
+  const weeklyXp = Number(stats?.weeklyXp) || 0;
+  const level = Number(stats?.level) || 0;
+
+  const xpForLevelStart =
+    100 * level + 25 * (level - 1) * level;
+
+  const xpForNextLevel =
+    100 * (level + 1) + 25 * level * (level + 1);
+
+  const progress = Math.max(0, totalXp - xpForLevelStart);
+  const needed = Math.max(0, xpForNextLevel - xpForLevelStart);
+
+  const percent = needed > 0
+    ? Math.min(100, Math.floor((progress / needed) * 100))
+    : 100;
+
+  const filled = Math.round(percent / 10);
+  const bar = '🟪'.repeat(filled) + '⬛'.repeat(10 - filled);
+
+  const embed = new EmbedBuilder()
+    .setColor(0x7C3AED)
+    .setTitle(`⭐ ${message.author.username} | XP Bilgileri`)
+    .setThumbnail(message.author.displayAvatarURL())
+    .addFields(
+      {
+        name: 'Seviye',
+        value: `**${level}**`,
+        inline: true
+      },
+      {
+        name: 'Toplam XP',
+        value: `**${totalXp.toLocaleString('tr-TR')} XP**`,
+        inline: true
+      },
+      {
+        name: 'Haftalık XP',
+        value: `**${weeklyXp.toLocaleString('tr-TR')} XP**`,
+        inline: true
+      },
+      {
+        name: 'Sonraki seviyeye ilerleme',
+        value: `**${progress} / ${needed} XP**\n${bar} **%${percent}**`,
+        inline: false
+      }
+    )
+    .setFooter({
+      text: 'XP kazanmak için sunucuda sohbet etmeye devam et!'
+    });
+
+  return message.reply({ embeds: [embed] });
       }
       case 'cekilis': {
         if (!isStaff(message.member)) return message.reply('⛔ Yetkili izni gerekiyor.');
