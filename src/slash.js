@@ -3,7 +3,20 @@ const commands = [
   new SlashCommandBuilder().setName('setup').setDescription('WYX kurulum panelini açar'),
   new SlashCommandBuilder().setName('log').setDescription('Log kanalını ayarlar')
     .addChannelOption(o => o.setName('kanal').setDescription('Log kanalı').addChannelTypes(ChannelType.GuildText).setRequired(true)),
-  new SlashCommandBuilder().setName('anket').setDescription('Anket oluşturur')
+  new SlashCommandBuilder()
+  .setName('anket')
+  .setDescription('Anket oluşturur')
+  .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+  .addStringOption(o =>
+    o.setName('soru')
+      .setDescription('Anket sorusu')
+      .setRequired(true)
+  )
+  .addStringOption(o =>
+    o.setName('secenekler')
+      .setDescription('Seçenekleri | ile ayır (2-6)')
+      .setRequired(true)
+  ),
     .addStringOption(o => o.setName('soru').setDescription('Anket sorusu').setRequired(true))
     .addStringOption(o => o.setName('secenekler').setDescription('Seçenekleri | ile ayır (2-6)').setRequired(true)),
   new SlashCommandBuilder().setName('yetkili-basvuru').setDescription('Yetkili başvuru panelini gönderir'),
